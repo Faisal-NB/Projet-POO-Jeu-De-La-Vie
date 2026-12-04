@@ -38,6 +38,7 @@ Cell::Cell(
       currentState(std::move(initialState)),
       nextState(nullptr),
       rule(std::move(evolutionRule)) {
+    // Sécurité : empêche de créer une cellule invalide qui ferait planter la simulation
     if (!currentState || !rule) {
         throw std::invalid_argument("Initial state and evolution rule cannot be null.");
     }
@@ -64,10 +65,12 @@ const CellState& Cell::getCurrentState() const {
 }
 
 void Cell::prepareNextState(int neighbors) {
+    // Stocke le futur état sans écraser l'actuel pour ne pas fausser le calcul des voisins
     nextState = rule->computeNextState(*currentState, neighbors);
 }
 
 void Cell::applyNextState() {
+    // Valide la transition une fois que toute la grille a été calculée
     if (nextState) {
         currentState = std::move(nextState);
     }

@@ -4,17 +4,18 @@
 
 Grid::Grid(int rows, int cols)
     : rows(rows),
-      cols(cols),
-      cells(rows) {
+      cols(cols) {
     if (rows <= 0 || cols <= 0) {
         throw std::invalid_argument("Grid dimensions must be strictly positive.");
     }
+    cells.resize(rows);
     for (int x = 0; x < rows; ++x) {
         cells[x].resize(cols);
     }
 }
 
 bool Grid::isInBounds(int x, int y) const {
+    // Évite les dépassements mémoire sur les bordures (grille finie non torique)
     return x >= 0 && x < rows && y >= 0 && y < cols;
 }
 
@@ -54,6 +55,7 @@ int Grid::countAliveNeighbors(int x, int y) const {
     int aliveNeighbors = 0;
     for (int dx = -1; dx <= 1; ++dx) {
         for (int dy = -1; dy <= 1; ++dy) {
+            // Exclut la cellule centrale pour ne compter que ses 8 voisines
             if (dx == 0 && dy == 0) {
                 continue;
             }
@@ -68,6 +70,7 @@ int Grid::countAliveNeighbors(int x, int y) const {
 }
 
 void Grid::computeNextGeneration() {
+    // Passe 1 : prépare le futur état de toutes les cellules sans modifier l'état actuel
     for (int x = 0; x < rows; ++x) {
         for (int y = 0; y < cols; ++y) {
             if (cells[x][y]) {
@@ -79,6 +82,7 @@ void Grid::computeNextGeneration() {
 }
 
 void Grid::applyNextGeneration() {
+    // Passe 2 : applique simultanément tous les nouveaux états calculés
     for (int x = 0; x < rows; ++x) {
         for (int y = 0; y < cols; ++y) {
             if (cells[x][y]) {

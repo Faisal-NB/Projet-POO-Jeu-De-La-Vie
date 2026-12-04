@@ -3,14 +3,19 @@
 
 #include <memory>
 
+// Déclaration anticipée pour éviter une dépendance circulaire avec EvolutionRule.h
 class EvolutionRule;
 
+// Classe abstraite pour représenter l'état par polymorphisme (exigence POO)
 class CellState {
 public:
+    // Destructeur virtuel indispensable pour libérer correctement les classes filles
     virtual ~CellState() = default;
 
     virtual bool isAlive() const = 0;
+    // Facilite l'exportation des états au format texte (0 ou 1)
     virtual int toInt() const = 0;
+    // Permet de dupliquer un état sans connaître son type concret
     virtual std::unique_ptr<CellState> clone() const = 0;
 };
 
@@ -32,8 +37,10 @@ class Cell {
 private:
     int x;
     int y;
+    // Double tampon (actuel / suivant) pour que toutes les cellules évoluent en même temps
     std::unique_ptr<CellState> currentState;
     std::unique_ptr<CellState> nextState;
+    // shared_ptr car toutes les cellules partagent la même instance de règle
     std::shared_ptr<EvolutionRule> rule;
 
 public:

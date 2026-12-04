@@ -4,6 +4,7 @@
 #include <memory>
 #include "Cell.h"
 
+// Interface permettant de modifier ou ajouter des règles sans toucher à la classe Cell
 class EvolutionRule {
 public:
     virtual ~EvolutionRule() = default;
@@ -14,6 +15,7 @@ public:
     ) const = 0;
 };
 
+// Implémentation des règles standards du jeu de la vie de Conway
 class ConwayRule : public EvolutionRule {
 public:
     std::unique_ptr<CellState> computeNextState(
