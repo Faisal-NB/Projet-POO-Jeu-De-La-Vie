@@ -107,13 +107,13 @@
         <mxCell id="27" value="" style="rounded=0;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1;" vertex="1" parent="1">
           <mxGeometry x="1026" y="765" width="12" height="25" as="geometry" />
         </mxCell>
-        <mxCell id="28" value="1: main(argc, argv)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeWidth=1.1;strokeColor=#6c8ebf;fontColor=#1d4ed8;fontFamily=Helvetica;fontSize=10;" edge="1" parent="1">
+        <mxCell id="28" value="1: main(argc, argv) → Options::parse()" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeWidth=1.1;strokeColor=#6c8ebf;fontColor=#1d4ed8;fontFamily=Helvetica;fontSize=10;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="61" y="115" as="sourcePoint" />
             <mxPoint x="196" y="115" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="29" value="2: Game(inputFile, consoleMode, maxIterations)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeWidth=1.1;strokeColor=#000000;fontFamily=Helvetica;fontSize=10;" edge="1" parent="1">
+        <mxCell id="29" value="2: Game(inputFile, consoleMode, maxIterations, delayMs, toroidal, threadCount)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeWidth=1.1;strokeColor=#000000;fontFamily=Helvetica;fontSize=10;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="208" y="140" as="sourcePoint" />
             <mxPoint x="386" y="140" as="targetPoint" />
@@ -155,7 +155,7 @@
         <mxCell id="36" value="[view-&gt;isOpen() &amp;&amp; (GUI || currentIteration &lt; maxIterations)]" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=10;fontColor=#000000;" vertex="1" parent="1">
           <mxGeometry x="360" y="361" width="420" height="20" as="geometry" />
         </mxCell>
-        <mxCell id="37" value="8: clavier / fenêtre (Space, Up/Down, Closed)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeWidth=1.1;strokeColor=#6c8ebf;fontColor=#1d4ed8;fontFamily=Helvetica;fontSize=10;" edge="1" parent="1">
+        <mxCell id="37" value="8: clavier / fenêtre (Space, Up/Down, T, 1-6, O, Closed)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeWidth=1.1;strokeColor=#6c8ebf;fontColor=#1d4ed8;fontFamily=Helvetica;fontSize=10;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="61" y="412" as="sourcePoint" />
             <mxPoint x="1464" y="412" as="targetPoint" />
@@ -173,7 +173,7 @@
             <mxPoint x="1464" y="488" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="40" value="11: computeNextGeneration()" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeWidth=1.1;strokeColor=#000000;fontFamily=Helvetica;fontSize=10;" edge="1" parent="1">
+        <mxCell id="40" value="11: computeNextGeneration() [bandes de lignes en parallèle]" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeWidth=1.1;strokeColor=#000000;fontFamily=Helvetica;fontSize=10;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="398" y="540" as="sourcePoint" />
             <mxPoint x="821" y="540" as="targetPoint" />
@@ -197,19 +197,19 @@
             <mxPoint x="1038" y="650" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="44" value="15: applyNextGeneration()" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeWidth=1.1;strokeColor=#000000;fontFamily=Helvetica;fontSize=10;" edge="1" parent="1">
+        <mxCell id="44" value="15: applyNextGeneration() : bool" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeWidth=1.1;strokeColor=#000000;fontFamily=Helvetica;fontSize=10;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="398" y="740" as="sourcePoint" />
             <mxPoint x="821" y="740" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="45" value="16: applyNextState()" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeWidth=1.1;strokeColor=#000000;fontFamily=Helvetica;fontSize=10;" edge="1" parent="1">
+        <mxCell id="45" value="16: applyNextState() : bool" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeWidth=1.1;strokeColor=#000000;fontFamily=Helvetica;fontSize=10;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="833" y="775" as="sourcePoint" />
             <mxPoint x="1026" y="775" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="46" value="17: getCell(x, y).isAlive() (détection stabilité)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeWidth=1.1;strokeColor=#000000;fontFamily=Helvetica;fontSize=10;" edge="1" parent="1">
+        <mxCell id="46" value="17: changed = au moins une cellule modifiée (détection stabilité)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeWidth=1.1;strokeColor=#000000;fontFamily=Helvetica;fontSize=10;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="398" y="822" as="sourcePoint" />
             <mxPoint x="821" y="822" as="targetPoint" />

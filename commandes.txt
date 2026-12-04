@@ -10,7 +10,43 @@
 # Lancer en mode console avec un nombre d'itérations précis
 .\src\main.exe grille.txt --console 25
 
+# Compiler sous Windows (MSYS2 UCRT64 + SFML 3)
+g++ -std=c++17 -Wall -Wextra -O2 src/*.cpp -o src/main.exe -lsfml-graphics -lsfml-window -lsfml-system
+
+===== Extensions (points bonus) =====
+
+# [1] Grille torique : les bords opposés sont voisins (aussi activable avec T en mode graphique)
+.\src\main.exe grille.txt --gui --torus
+.\src\main.exe grille.txt --console 200 --torus
+
+# [2] Cellules obstacles : dans le fichier de grille, 2 = obstacle mort, 3 = obstacle vivant
+#     (0 = morte, 1 = vivante comme avant). Un obstacle ne change jamais d'état ;
+#     un obstacle vivant compte comme voisin vivant. Affichage : rouge = vivant, bleu = mort.
+
+# [3] Motifs pré-programmés : touches 1 à 6 en mode graphique (voir ci-dessous)
+
+# [4] Parallélisation : par défaut, autant de threads que de cœurs ; --threads N pour forcer
+.\src\main.exe grille.txt --console --threads 1
+.\src\main.exe grille.txt --gui --threads 8
+
+# Délai initial entre deux itérations en mode graphique (en ms, modifiable ensuite avec les flèches)
+.\src\main.exe grille.txt --gui --delay 50
+
+# En mode graphique, la simulation se met en pause quand la grille se fige ou quand
+# max_iterations (100 par défaut) est atteint : Espace pour continuer.
+# Documentation complète (utilisateurs et développeurs) : README.md
+
 Contrôles clavier (fenêtre graphique)
 Espace : Mettre en pause / Reprendre
 Flèche Haut : Accélérer (-20 ms)
 Flèche Bas : Ralentir (+20 ms)
+T : Activer / désactiver la grille torique
+1 : Poser un planeur sous la souris
+2 : Poser un clignotant sous la souris
+3 : Poser un bloc sous la souris
+4 : Poser un vaisseau léger (LWSS) sous la souris
+5 : Poser un pulsar sous la souris
+6 : Poser un canon à planeurs de Gosper sous la souris
+O : Poser un obstacle mort sous la souris
+Maj + O : Poser un obstacle vivant sous la souris
+(Si la simulation s'était figée, poser un motif ou un obstacle la relance automatiquement.)

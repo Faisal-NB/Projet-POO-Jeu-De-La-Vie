@@ -11,15 +11,13 @@
         <mxCell id="3" value="" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="1">
           <mxGeometry x="695" y="35" width="26" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="4" value="Lire les arguments CLI (main)
-(inputFile, --console ou --gui, maxIterations)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.1;fontColor=#000000;fontFamily=Helvetica;fontSize=11;" vertex="1" parent="1">
+        <mxCell id="4" value="Lire et valider les arguments CLI (Options::parse)&#xa;(inputFile, --console | --gui, maxIterations, --torus, --threads N, --delay MS)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.1;fontColor=#000000;fontFamily=Helvetica;fontSize=11;" vertex="1" parent="1">
           <mxGeometry x="510" y="90" width="396" height="46" as="geometry" />
         </mxCell>
         <mxCell id="5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.1;strokeColor=#000000;" edge="1" parent="1" source="3" target="4">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="6" value="Fichier
-valide ?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;strokeWidth=1.1;fontColor=#000000;fontFamily=Helvetica;fontSize=10;" vertex="1" parent="1">
+        <mxCell id="6" value="Arguments et&#xa;fichier valides ?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;strokeWidth=1.1;fontColor=#000000;fontFamily=Helvetica;fontSize=10;" vertex="1" parent="1">
           <mxGeometry x="648" y="170" width="120" height="65" as="geometry" />
         </mxCell>
         <mxCell id="7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.1;strokeColor=#000000;" edge="1" parent="1" source="4" target="6">
@@ -37,8 +35,7 @@ et quitter (return 1)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillCo
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="11" value="Charger dimensions (rows, cols) via FileManager et instancier
-Grid, Cell, CellState (AliveState/DeadState) et ConwayRule" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.1;fontColor=#000000;fontFamily=Helvetica;fontSize=11;" vertex="1" parent="1">
+        <mxCell id="11" value="Charger dimensions (rows, cols) via FileManager et instancier Grid, Cell,&#xa;CellState (AliveState / DeadState / ObstacleState) et ConwayRule ; régler tore et threads" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.1;fontColor=#000000;fontFamily=Helvetica;fontSize=11;" vertex="1" parent="1">
           <mxGeometry x="500" y="275" width="416" height="48" as="geometry" />
         </mxCell>
         <mxCell id="12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.1;strokeColor=#000000;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="6" target="11">
@@ -85,8 +82,7 @@ ou grille stabilisée ?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc
         <mxCell id="22" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.1;strokeColor=#000000;" edge="1" parent="1" source="19" target="21">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="23" value="Exécuter step() : calculer et appliquer
-génération suivante (currentIteration++)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.1;fontColor=#000000;fontFamily=Helvetica;fontSize=11;" vertex="1" parent="1">
+        <mxCell id="23" value="Exécuter step() : calculer en parallèle (threads) puis appliquer&#xa;la génération suivante (currentIteration++)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.1;fontColor=#000000;fontFamily=Helvetica;fontSize=11;" vertex="1" parent="1">
           <mxGeometry x="110" y="745" width="310" height="46" as="geometry" />
         </mxCell>
         <mxCell id="24" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.1;strokeColor=#000000;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="21" target="23">
@@ -121,8 +117,7 @@ et initialiser delayMs" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillC
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="30" value="Traiter événements SFML (handleEvents)
-(Space: Pause, Up/Down: Vitesse, Closed)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.1;fontColor=#000000;fontFamily=Helvetica;fontSize=11;" vertex="1" parent="1">
+        <mxCell id="30" value="Traiter événements SFML (handleEvents) : Space pause, Up/Down vitesse,&#xa;T tore, 1-6 motifs, O / Maj+O obstacle, Closed" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.1;fontColor=#000000;fontFamily=Helvetica;fontSize=11;" vertex="1" parent="1">
           <mxGeometry x="960" y="540" width="340" height="46" as="geometry" />
         </mxCell>
         <mxCell id="31" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.1;strokeColor=#000000;" edge="1" parent="1" source="27" target="30">
@@ -146,8 +141,7 @@ et temporiser (delayMs)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fill
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="37" value="Si !isPaused : exécuter step()
-(isPaused = true si stabilisé)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.1;fontColor=#000000;fontFamily=Helvetica;fontSize=11;" vertex="1" parent="1">
+        <mxCell id="37" value="Si !isPaused : exécuter step()&#xa;(pause si stabilisé ou maxIterations atteint)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.1;fontColor=#000000;fontFamily=Helvetica;fontSize=11;" vertex="1" parent="1">
           <mxGeometry x="960" y="820" width="340" height="46" as="geometry" />
         </mxCell>
         <mxCell id="38" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.1;strokeColor=#000000;" edge="1" parent="1" source="34" target="37">
