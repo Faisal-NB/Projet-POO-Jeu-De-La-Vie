@@ -125,25 +125,25 @@
             <mxPoint x="604" y="180" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="31" value="4: &lt;&lt;create&gt;&gt; Grid(rows, cols)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeWidth=1.1;strokeColor=#000000;fontFamily=Helvetica;fontSize=10;" edge="1" parent="1">
+        <mxCell id="31" value="4: «create» Grid(rows, cols)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeWidth=1.1;strokeColor=#000000;fontFamily=Helvetica;fontSize=10;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="616" y="215" as="sourcePoint" />
             <mxPoint x="821" y="215" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="32" value="5: &lt;&lt;create&gt;&gt; Cell(x, y, state, rule)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeWidth=1.1;strokeColor=#000000;fontFamily=Helvetica;fontSize=10;" edge="1" parent="1">
+        <mxCell id="32" value="5: «create» Cell(x, y, state, rule)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeWidth=1.1;strokeColor=#000000;fontFamily=Helvetica;fontSize=10;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="833" y="248" as="sourcePoint" />
             <mxPoint x="1026" y="248" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="33" value="6: unique_ptr&lt;Grid&gt;" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;strokeWidth=1.1;strokeColor=#000000;fontFamily=Helvetica;fontSize=10;" edge="1" parent="1">
+        <mxCell id="33" value="6: unique_ptr&amp;lt;Grid&amp;gt;" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;strokeWidth=1.1;strokeColor=#000000;fontFamily=Helvetica;fontSize=10;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="604" y="285" as="sourcePoint" />
             <mxPoint x="398" y="285" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="34" value="7: &lt;&lt;create&gt;&gt; SFMLView / ConsoleView" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeWidth=1.1;strokeColor=#000000;fontFamily=Helvetica;fontSize=10;" edge="1" parent="1">
+        <mxCell id="34" value="7: «create» SFMLView / ConsoleView" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeWidth=1.1;strokeColor=#000000;fontFamily=Helvetica;fontSize=10;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="398" y="325" as="sourcePoint" />
             <mxPoint x="1464" y="325" as="targetPoint" />
@@ -191,7 +191,7 @@
             <mxPoint x="1241" y="615" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="43" value="14: unique_ptr&lt;CellState&gt;" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;strokeWidth=1.1;strokeColor=#000000;fontFamily=Helvetica;fontSize=10;" edge="1" parent="1">
+        <mxCell id="43" value="14: unique_ptr&amp;lt;CellState&amp;gt;" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;strokeWidth=1.1;strokeColor=#000000;fontFamily=Helvetica;fontSize=10;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="1241" y="650" as="sourcePoint" />
             <mxPoint x="1038" y="650" as="targetPoint" />

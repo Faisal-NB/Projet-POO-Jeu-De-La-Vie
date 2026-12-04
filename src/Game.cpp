@@ -64,18 +64,22 @@ void Game::runConsole() {
 }
 
 void Game::runGraphical() {
-    // La simulation démarre dès l'ouverture de la fenêtre
+    // La simulation démarre dès l'ouverture de la fenêtre. Les événements sont traités en continu
+    // (toutes les ~15 ms) : clavier et souris réagissent tout de suite, même avec un long délai
+    // L'état initial reste affiché pendant un délai complet avant la première génération
+    auto nextStep = std::chrono::steady_clock::now() + std::chrono::milliseconds(delayMs);
     while (view->isOpen()) {
         view->handleEvents(*this);
         if (!view->isOpen()) {
             break;
         }
         view->display(*grid, currentIteration);
-        if (!isPaused) {
+        if (!isPaused && std::chrono::steady_clock::now() >= nextStep) {
             advanceGraphical();
+            nextStep = std::chrono::steady_clock::now() + std::chrono::milliseconds(delayMs);
         }
         // std::this_thread évite d'importer SFML dans la logique métier
-        std::this_thread::sleep_for(std::chrono::milliseconds(delayMs));
+        std::this_thread::sleep_for(std::chrono::milliseconds(std::min(delayMs, 15)));
     }
 }
 
