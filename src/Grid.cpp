@@ -2,6 +2,7 @@
 // synchrone et parallèle de la grille.
 #include "Grid.h"
 #include <algorithm>
+#include <atomic>
 #include <stdexcept>
 #include <thread>
 #include <utility>
@@ -86,36 +87,26 @@ unsigned int Grid::getThreadCount() const {
 }
 
 void Grid::setThreadCount(unsigned int count) {
-    if (count == 0) {
-        // hardware_concurrency() peut renvoyer 0 si l'information n'est pas disponible
-        count = std::max(1u, std::thread::hardware_concurrency());
+    // 0 = automatique ; hardware_concurrency() peut renvoyer 0 si l'information est indisponible
+    threadCount = count > 0 ? count : std::max(1u, std::thread::hardware_concurrency());
+}
+
+void Grid::writePatternCell(int x, int y, bool alive) {
+    // Grille torique : le motif déborde de l'autre côté ; sinon la partie hors grille est ignorée.
+    // Les obstacles sont immuables : un motif ne peut pas les écraser.
+    if (!resolveCoordinates(x, y) || !cells[x][y] || cells[x][y]->isObstacle()) {
+        return;
     }
-    threadCount = count;
+    cells[x][y]->setState(CellState::fromInt(alive ? 1 : 0));
 }
 
 void Grid::placePattern(const Pattern& pattern, int centerX, int centerY) {
-    // Centre le motif sur la position demandée (ex : position de la souris)
+    // Centre le motif sur la position demandée ; toute la zone est écrite (vivantes ET mortes)
     int originX = centerX - pattern.getHeight() / 2;
     int originY = centerY - pattern.getWidth() / 2;
-
     for (int dx = 0; dx < pattern.getHeight(); ++dx) {
         for (int dy = 0; dy < pattern.getWidth(); ++dy) {
-            int x = originX + dx;
-            int y = originY + dy;
-            // Grille torique : le motif déborde de l'autre côté ; sinon la partie hors grille est ignorée
-            if (!resolveCoordinates(x, y) || !cells[x][y]) {
-                continue;
-            }
-            // Les obstacles sont immuables : un motif ne peut pas les écraser
-            if (cells[x][y]->isObstacle()) {
-                continue;
-            }
-            // Toute la zone du motif est écrite (vivantes ET mortes) pour qu'il évolue proprement
-            if (pattern.isAliveAt(dx, dy)) {
-                cells[x][y]->setState(std::make_unique<AliveState>());
-            } else {
-                cells[x][y]->setState(std::make_unique<DeadState>());
-            }
+            writePatternCell(originX + dx, originY + dy, pattern.isAliveAt(dx, dy));
         }
     }
 }
@@ -124,18 +115,14 @@ int Grid::countAliveNeighbors(int x, int y) const {
     if (!isInBounds(x, y)) {
         throw std::out_of_range("Coordinates out of grid bounds.");
     }
-
     int aliveNeighbors = 0;
     for (int dx = -1; dx <= 1; ++dx) {
         for (int dy = -1; dy <= 1; ++dy) {
-            // Exclut la cellule centrale pour ne compter que ses 8 voisines
-            if (dx == 0 && dy == 0) {
-                continue;
-            }
             int nx = x + dx;
             int ny = y + dy;
-            // [Extension 1] En mode torique, les voisins hors bord sont pris du côté opposé
-            if (resolveCoordinates(nx, ny) && cells[nx][ny] && cells[nx][ny]->isAlive()) {
+            // Exclut la cellule centrale ; en mode torique les voisins hors bord sont pris en face
+            if ((dx != 0 || dy != 0) && resolveCoordinates(nx, ny)
+                && cells[nx][ny] && cells[nx][ny]->isAlive()) {
                 ++aliveNeighbors;
             }
         }
@@ -144,64 +131,64 @@ int Grid::countAliveNeighbors(int x, int y) const {
 }
 
 void Grid::forEachRowBlock(const std::function<void(int, int)>& task) const {
-    // Inutile de créer plus de threads qu'il n'y a de lignes
+    // [Extension 4] Bandes horizontales de taille quasi égale, une par thread (jamais plus que de lignes)
     int workers = static_cast<int>(std::min<unsigned int>(threadCount, static_cast<unsigned int>(rows)));
-    if (workers <= 1) {
-        task(0, rows);
-        return;
-    }
-
-    // [Extension 4] Découpe la grille en bandes horizontales de taille quasi égale.
-    // Chaque thread n'écrit que dans les cellules de sa bande : aucune section critique nécessaire.
     std::vector<std::thread> threads;
-    threads.reserve(workers - 1);
-    int blockSize = rows / workers;
-    int remainder = rows % workers;
     int start = 0;
-    for (int i = 0; i < workers; ++i) {
-        int end = start + blockSize + (i < remainder ? 1 : 0);
-        if (i == workers - 1) {
-            // Le thread principal traite la dernière bande au lieu d'attendre sans rien faire
-            task(start, end);
-        } else {
-            threads.emplace_back(task, start, end);
-        }
+    for (int i = 0; i < workers - 1; ++i) {
+        int end = start + rows / workers + (i < rows % workers ? 1 : 0);
+        threads.emplace_back(task, start, end);
         start = end;
     }
-    // Barrière : la génération n'est terminée que lorsque toutes les bandes le sont
+    // Le thread principal traite la dernière bande au lieu d'attendre sans rien faire
+    task(start, rows);
+    // Barrière : la passe n'est terminée que lorsque toutes les bandes le sont
     for (std::thread& t : threads) {
         t.join();
     }
 }
 
 void Grid::computeNextGeneration() {
-    // Passe 1 : prépare le futur état de toutes les cellules sans modifier l'état actuel.
-    // Les threads lisent seulement currentState (partagé, en lecture seule) et écrivent
-    // nextState de leurs propres cellules : le calcul parallèle est sans conflit.
+    // Passe 1 : les threads lisent seulement currentState (lecture seule partagée) et écrivent
+    // le nextState de leurs propres cellules : aucun conflit, donc aucun verrou nécessaire.
     forEachRowBlock([this](int startRow, int endRow) {
         for (int x = startRow; x < endRow; ++x) {
             for (int y = 0; y < cols; ++y) {
                 if (cells[x][y]) {
-                    int neighbors = countAliveNeighbors(x, y);
-                    cells[x][y]->prepareNextState(neighbors);
+                    cells[x][y]->prepareNextState(countAliveNeighbors(x, y));
                 }
             }
         }
     });
 }
 
-void Grid::applyNextGeneration() {
-    // Passe 2 : applique simultanément tous les nouveaux états calculés.
-    // Lancée après la barrière de la passe 1, donc aucun thread ne lit un état en cours de modification.
-    forEachRowBlock([this](int startRow, int endRow) {
+bool Grid::applyNextGeneration() {
+    // Passe 2 : lancée après la barrière de la passe 1, chaque thread applique ses propres cellules
+    std::atomic<bool> changed(false);
+    forEachRowBlock([this, &changed](int startRow, int endRow) {
+        bool localChanged = false;
         for (int x = startRow; x < endRow; ++x) {
             for (int y = 0; y < cols; ++y) {
-                if (cells[x][y]) {
-                    cells[x][y]->applyNextState();
+                if (cells[x][y] && cells[x][y]->applyNextState()) {
+                    localChanged = true;
                 }
             }
         }
+        if (localChanged) {
+            changed = true;
+        }
     });
+    return changed;
+}
+
+bool Grid::sameCellAs(const Grid& other, int x, int y) const {
+    const std::unique_ptr<Cell>& a = cells[x][y];
+    const std::unique_ptr<Cell>& b = other.cells[x][y];
+    if (!a || !b) {
+        return !a && !b;
+    }
+    // toInt distingue aussi les obstacles (2 / 3) des cellules normales (0 / 1)
+    return a->toInt() == b->toInt();
 }
 
 bool Grid::equals(const Grid& other) const {
@@ -210,16 +197,7 @@ bool Grid::equals(const Grid& other) const {
     }
     for (int x = 0; x < rows; ++x) {
         for (int y = 0; y < cols; ++y) {
-            bool aEmpty = !cells[x][y];
-            bool bEmpty = !other.cells[x][y];
-            if (aEmpty || bEmpty) {
-                if (aEmpty != bEmpty) {
-                    return false;
-                }
-                continue;
-            }
-            // toInt distingue aussi les obstacles (2 / 3) des cellules normales (0 / 1)
-            if (cells[x][y]->toInt() != other.cells[x][y]->toInt()) {
+            if (!sameCellAs(other, x, y)) {
                 return false;
             }
         }

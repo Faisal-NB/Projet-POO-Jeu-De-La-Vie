@@ -22,6 +22,21 @@ void FileManager::createOutputDirectory() const {
     std::filesystem::create_directories(outputDir);
 }
 
+void FileManager::clearPreviousIterations() const {
+    // Supprime uniquement les fichiers "iteration_<n>.txt" écrits par une exécution précédente,
+    // pour que le dossier ne contienne que les résultats de l'exécution en cours
+    namespace fs = std::filesystem;
+    if (!fs::is_directory(outputDir)) {
+        return;
+    }
+    for (const fs::directory_entry& entry : fs::directory_iterator(outputDir)) {
+        std::string name = entry.path().filename().string();
+        if (entry.is_regular_file() && name.rfind("iteration_", 0) == 0 && entry.path().extension() == ".txt") {
+            fs::remove(entry.path());
+        }
+    }
+}
+
 std::unique_ptr<Grid> FileManager::loadGrid(std::shared_ptr<EvolutionRule> rule) const {
     if (!rule) {
         throw std::invalid_argument("Evolution rule cannot be null.");
@@ -42,25 +57,25 @@ std::unique_ptr<Grid> FileManager::loadGrid(std::shared_ptr<EvolutionRule> rule)
     auto grid = std::make_unique<Grid>(rows, cols);
     for (int x = 0; x < rows; ++x) {
         for (int y = 0; y < cols; ++y) {
-            int value = 0;
-            if (!(file >> value)) {
-                throw std::runtime_error("Incomplete grid data in file: " + inputPath);
-            }
-
-            std::unique_ptr<CellState> state;
-            try {
-                // 0 = morte, 1 = vivante, 2 = obstacle mort, 3 = obstacle vivant (extension 2)
-                state = CellState::fromInt(value);
-            } catch (const std::invalid_argument&) {
-                // Rejette toute autre valeur pour garantir l'intégrité des données
-                throw std::runtime_error("Invalid cell value in file (expected 0, 1, 2 or 3).");
-            }
-
-            grid->setCell(x, y, std::make_unique<Cell>(x, y, std::move(state), rule));
+            grid->setCell(x, y, std::make_unique<Cell>(x, y, readCellState(file), rule));
         }
     }
-
     return grid;
+}
+
+std::unique_ptr<CellState> FileManager::readCellState(std::istream& input) const {
+    int value = 0;
+    if (!(input >> value)) {
+        throw std::runtime_error("Incomplete or non-numeric grid data in file: " + inputPath);
+    }
+    try {
+        // 0 = morte, 1 = vivante, 2 = obstacle mort, 3 = obstacle vivant (extension 2)
+        return CellState::fromInt(value);
+    } catch (const std::invalid_argument&) {
+        // Rejette toute autre valeur pour garantir l'intégrité des données
+        throw std::runtime_error("Invalid cell value " + std::to_string(value)
+                                 + " in file (expected 0, 1, 2 or 3): " + inputPath);
+    }
 }
 
 void FileManager::saveIteration(const Grid& grid, int iteration) const {

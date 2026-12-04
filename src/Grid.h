@@ -24,6 +24,9 @@ private:
     bool resolveCoordinates(int& x, int& y) const;
     // [Extension 4] Répartit les lignes [0, rows) en blocs traités chacun par un thread
     void forEachRowBlock(const std::function<void(int, int)>& task) const;
+    // [Extension 3] Écrit une cellule d'un motif (ignorée si hors grille ou obstacle)
+    void writePatternCell(int x, int y, bool alive);
+    bool sameCellAs(const Grid& other, int x, int y) const;
 
 public:
     Grid(int rows, int cols);
@@ -47,7 +50,8 @@ public:
     int countAliveNeighbors(int x, int y) const;
     // Séparation en deux passes pour garantir une mise à jour synchrone de la grille
     void computeNextGeneration();
-    void applyNextGeneration();
+    // Retourne false si aucune cellule n'a changé (automate stabilisé)
+    bool applyNextGeneration();
     // Utile pour arrêter la simulation si la grille se fige et pour les tests unitaires
     bool equals(const Grid& other) const;
 };

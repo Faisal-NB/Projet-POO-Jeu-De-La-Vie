@@ -9,7 +9,7 @@
 #include "Grid.h"
 #include "View.h"
 
-// Orchestre la boucle de simulation sans dépendre directement de SFML
+// Orchestre la boucle de simulation sans dépendre de SFML : seule l'interface abstraite View est connue
 class Game {
 private:
     FileManager fileManager;
@@ -25,6 +25,10 @@ private:
 
     // Retourne false si la grille n'a pas changé (automate stabilisé)
     bool step();
+    void runConsole();
+    void runGraphical();
+    // Calcule une génération en mode graphique et met en pause si stabilisé ou limite atteinte
+    void advanceGraphical();
     // Relance la simulation si elle s'était figée et que l'utilisateur a modifié la grille
     void resumeIfStabilized();
 

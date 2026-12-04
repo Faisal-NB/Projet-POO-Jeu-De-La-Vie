@@ -118,9 +118,12 @@ void Cell::prepareNextState(int neighbors) {
     nextState = rule->computeNextState(*currentState, neighbors);
 }
 
-void Cell::applyNextState() {
+bool Cell::applyNextState() {
     // Valide la transition une fois que toute la grille a été calculée
-    if (nextState) {
-        currentState = std::move(nextState);
+    if (!nextState) {
+        return false;
     }
+    bool changed = nextState->toInt() != currentState->toInt();
+    currentState = std::move(nextState);
+    return changed;
 }

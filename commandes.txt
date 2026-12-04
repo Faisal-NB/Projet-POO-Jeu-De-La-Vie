@@ -29,6 +29,13 @@ g++ -std=c++17 -Wall -Wextra -O2 src/*.cpp -o src/main.exe -lsfml-graphics -lsfm
 .\src\main.exe grille.txt --console --threads 1
 .\src\main.exe grille.txt --gui --threads 8
 
+# Délai initial entre deux itérations en mode graphique (en ms, modifiable ensuite avec les flèches)
+.\src\main.exe grille.txt --gui --delay 50
+
+# En mode graphique, la simulation se met en pause quand la grille se fige ou quand
+# max_iterations (100 par défaut) est atteint : Espace pour continuer.
+# Documentation complète (utilisateurs et développeurs) : README.md
+
 Contrôles clavier (fenêtre graphique)
 Espace : Mettre en pause / Reprendre
 Flèche Haut : Accélérer (-20 ms)

@@ -83,7 +83,8 @@ public:
     void setState(std::unique_ptr<CellState> state);
 
     void prepareNextState(int neighbors);
-    void applyNextState();
+    // Retourne true si l'état a changé (sert à détecter la stabilisation sans recopier la grille)
+    bool applyNextState();
 };
 
 #endif // CELL_H
