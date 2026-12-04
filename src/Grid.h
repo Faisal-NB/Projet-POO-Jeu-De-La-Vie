@@ -1,3 +1,4 @@
+// Déclare la classe Grid représentant la grille 2D de cellules et son voisinage.
 #ifndef GRID_H
 #define GRID_H
 

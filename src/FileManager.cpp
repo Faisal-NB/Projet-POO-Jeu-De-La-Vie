@@ -1,0 +1,95 @@
+// Implémente le chargement de la grille initiale et la sauvegarde des itérations en mode console.
+#include "FileManager.h"
+#include <filesystem>
+#include <fstream>
+#include <stdexcept>
+#include <utility>
+
+FileManager::FileManager(const std::string& inputPath)
+    : inputPath(inputPath) {
+    // Construit le nom du dossier de sortie "<nom_fichier>_out" exigé par l'énoncé
+    std::filesystem::path p(inputPath);
+    std::string folderName = p.stem().string() + "_out";
+    if (p.has_parent_path()) {
+        outputDir = (p.parent_path() / folderName).string();
+    } else {
+        outputDir = folderName;
+    }
+}
+
+void FileManager::createOutputDirectory() const {
+    // Crée le dossier uniquement lors de la sauvegarde (inutile en mode graphique)
+    std::filesystem::create_directories(outputDir);
+}
+
+std::unique_ptr<Grid> FileManager::loadGrid(std::shared_ptr<EvolutionRule> rule) const {
+    if (!rule) {
+        throw std::invalid_argument("Evolution rule cannot be null.");
+    }
+
+    std::ifstream file(inputPath);
+    if (!file.is_open()) {
+        throw std::runtime_error("Cannot open input file: " + inputPath);
+    }
+
+    int rows = 0;
+    int cols = 0;
+    // Vérifie la validité de l'en-tête pour éviter une allocation incohérente
+    if (!(file >> rows >> cols) || rows <= 0 || cols <= 0) {
+        throw std::runtime_error("Invalid grid dimensions in file: " + inputPath);
+    }
+
+    auto grid = std::make_unique<Grid>(rows, cols);
+    for (int x = 0; x < rows; ++x) {
+        for (int y = 0; y < cols; ++y) {
+            int value = 0;
+            if (!(file >> value)) {
+                throw std::runtime_error("Incomplete grid data in file: " + inputPath);
+            }
+
+            std::unique_ptr<CellState> state;
+            if (value == 1) {
+                state = std::make_unique<AliveState>();
+            } else if (value == 0) {
+                state = std::make_unique<DeadState>();
+            } else {
+                // Rejette toute valeur autre que 0 ou 1 pour garantir l'intégrité des données
+                throw std::runtime_error("Invalid cell value in file (expected 0 or 1).");
+            }
+
+            grid->setCell(x, y, std::make_unique<Cell>(x, y, std::move(state), rule));
+        }
+    }
+
+    return grid;
+}
+
+void FileManager::saveIteration(const Grid& grid, int iteration) const {
+    createOutputDirectory();
+
+    std::filesystem::path outPath =
+        std::filesystem::path(outputDir) / ("iteration_" + std::to_string(iteration) + ".txt");
+    std::ofstream file(outPath);
+    if (!file.is_open()) {
+        throw std::runtime_error("Cannot write output file: " + outPath.string());
+    }
+
+    // Écrit la grille au même format que le fichier d'entrée pour permettre la relecture
+    int rows = grid.getRows();
+    int cols = grid.getCols();
+    file << rows << " " << cols << "\n";
+
+    for (int x = 0; x < rows; ++x) {
+        for (int y = 0; y < cols; ++y) {
+            if (y > 0) {
+                file << " ";
+            }
+            file << grid.getCell(x, y).toInt();
+        }
+        file << "\n";
+    }
+}
+
+const std::string& FileManager::getOutputDir() const {
+    return outputDir;
+}

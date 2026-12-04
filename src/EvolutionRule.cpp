@@ -1,3 +1,4 @@
+// Implémente la logique de transition d'état selon les règles du jeu de la vie de Conway.
 #include "EvolutionRule.h"
 
 std::unique_ptr<CellState> ConwayRule::computeNextState(

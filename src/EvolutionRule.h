@@ -1,3 +1,4 @@
+// Déclare l'interface des règles d'évolution et la règle standard de Conway.
 #ifndef EVOLUTION_RULE_H
 #define EVOLUTION_RULE_H
 

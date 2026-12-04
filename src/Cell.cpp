@@ -1,3 +1,4 @@
+// Implémente les méthodes de Cell et la gestion du double tampon d'états.
 #include "Cell.h"
 #include "EvolutionRule.h"
 #include <stdexcept>

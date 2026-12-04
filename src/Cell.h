@@ -1,3 +1,4 @@
+// Déclare la classe Cell ainsi que la hiérarchie polymorphe de ses états (vivant / mort).
 #ifndef CELL_H
 #define CELL_H
 

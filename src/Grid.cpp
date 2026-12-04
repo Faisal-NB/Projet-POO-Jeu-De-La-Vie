@@ -1,3 +1,4 @@
+// Implémente le comptage des voisins et la mise à jour synchrone de la grille.
 #include "Grid.h"
 #include <stdexcept>
 #include <utility>
