@@ -48,13 +48,12 @@ std::unique_ptr<Grid> FileManager::loadGrid(std::shared_ptr<EvolutionRule> rule)
             }
 
             std::unique_ptr<CellState> state;
-            if (value == 1) {
-                state = std::make_unique<AliveState>();
-            } else if (value == 0) {
-                state = std::make_unique<DeadState>();
-            } else {
-                // Rejette toute valeur autre que 0 ou 1 pour garantir l'intégrité des données
-                throw std::runtime_error("Invalid cell value in file (expected 0 or 1).");
+            try {
+                // 0 = morte, 1 = vivante, 2 = obstacle mort, 3 = obstacle vivant (extension 2)
+                state = CellState::fromInt(value);
+            } catch (const std::invalid_argument&) {
+                // Rejette toute autre valeur pour garantir l'intégrité des données
+                throw std::runtime_error("Invalid cell value in file (expected 0, 1, 2 or 3).");
             }
 
             grid->setCell(x, y, std::make_unique<Cell>(x, y, std::move(state), rule));

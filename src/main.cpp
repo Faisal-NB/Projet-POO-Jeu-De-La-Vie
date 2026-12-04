@@ -10,7 +10,8 @@ int main(int argc, char* argv[]) {
         if (argc < 2) {
             std::cerr << "Usage:\n"
                       << "  " << argv[0] << " --test\n"
-                      << "  " << argv[0] << " <input_file> [--console | --gui] [max_iterations]\n";
+                      << "  " << argv[0] << " <input_file> [--console | --gui] [max_iterations]"
+                      << " [--torus] [--threads N]\n";
             return 1;
         }
 
@@ -23,6 +24,8 @@ int main(int argc, char* argv[]) {
 
         bool consoleMode = false;
         int maxIterations = 100;
+        bool toroidal = false;       // [Extension 1]
+        unsigned int threadCount = 0; // [Extension 4] 0 = automatique (nombre de cœurs)
 
         for (int i = 2; i < argc; ++i) {
             std::string arg = argv[i];
@@ -30,6 +33,19 @@ int main(int argc, char* argv[]) {
                 consoleMode = true;
             } else if (arg == "--gui") {
                 consoleMode = false;
+            } else if (arg == "--torus") {
+                toroidal = true;
+            } else if (arg == "--threads") {
+                if (i + 1 >= argc) {
+                    std::cerr << "Error: --threads expects a number.\n";
+                    return 1;
+                }
+                int value = std::stoi(argv[++i]);
+                if (value <= 0) {
+                    std::cerr << "Error: --threads must be strictly positive.\n";
+                    return 1;
+                }
+                threadCount = static_cast<unsigned int>(value);
             } else {
                 maxIterations = std::stoi(arg);
                 if (maxIterations <= 0) {
@@ -39,7 +55,7 @@ int main(int argc, char* argv[]) {
             }
         }
 
-        Game game(firstArg, consoleMode, maxIterations);
+        Game game(firstArg, consoleMode, maxIterations, 100, toroidal, threadCount);
         game.run();
         return 0;
     } catch (const std::exception& e) {

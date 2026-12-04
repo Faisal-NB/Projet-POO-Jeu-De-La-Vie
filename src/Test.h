@@ -17,14 +17,21 @@ private:
 
 public:
     // Vérifie qu'une grille initiale atteint exactement l'état attendu après t itérations
+    // toroidal et threadCount permettent de tester les extensions 1 et 4 avec le même scénario
     static bool testGrid(
         const std::string& initialData,
         const std::string& expectedData,
-        int iterations
+        int iterations,
+        bool toroidal = false,
+        unsigned int threadCount = 1
     );
 
     // Exécute les scénarios de référence (bloc stable, oscillateur, planeur)
+    // puis les tests des extensions
     static bool runAllTests();
+
+    // Tests des extensions : grille torique, obstacles, motifs, parallélisation
+    static bool runExtensionTests();
 };
 
 #endif // TEST_H

@@ -1,8 +1,10 @@
 // Implémente la boucle principale du jeu, la temporisation et la détection de stabilisation.
 #include "Game.h"
 #include "EvolutionRule.h"
+#include "Pattern.h"
 #include <algorithm>
 #include <chrono>
+#include <iostream>
 #include <thread>
 #include <vector>
 
@@ -10,16 +12,21 @@ Game::Game(
     const std::string& inputFile,
     bool consoleMode,
     int maxIterations,
-    int delayMs
+    int delayMs,
+    bool toroidal,
+    unsigned int threadCount
 )
     : fileManager(inputFile),
       currentIteration(0),
       maxIterations(maxIterations),
       delayMs(delayMs),
       isPaused(false),
-      isConsoleMode(consoleMode) {
+      isConsoleMode(consoleMode),
+      isStabilized(false) {
     auto rule = std::make_shared<ConwayRule>();
     grid = fileManager.loadGrid(rule);
+    grid->setToroidal(toroidal);
+    grid->setThreadCount(threadCount);
 
     // Instancie dynamiquement la vue adaptée au mode choisi (polymorphisme)
     if (isConsoleMode) {
@@ -81,6 +88,7 @@ void Game::run() {
             // Met en pause une fois stabilisé pour laisser l'utilisateur observer le résultat final
             if (!step()) {
                 isPaused = true;
+                isStabilized = true;
             }
         }
 
@@ -91,9 +99,42 @@ void Game::run() {
 
 void Game::togglePause() {
     isPaused = !isPaused;
+    isStabilized = false;
 }
 
 void Game::adjustDelay(int deltaMs) {
     // Borne le délai pour éviter une simulation figée ou incontrôlable
     delayMs = std::clamp(delayMs + deltaMs, 10, 2000);
+}
+
+void Game::resumeIfStabilized() {
+    if (isStabilized) {
+        isPaused = false;
+        isStabilized = false;
+    }
+}
+
+void Game::toggleTorus() {
+    grid->setToroidal(!grid->isToroidal());
+    std::cout << "Grille torique : " << (grid->isToroidal() ? "activee" : "desactivee") << "\n";
+    resumeIfStabilized();
+}
+
+void Game::placePattern(std::size_t patternIndex, int x, int y) {
+    const std::vector<Pattern>& patterns = Pattern::library();
+    if (patternIndex >= patterns.size()) {
+        return;
+    }
+    grid->placePattern(patterns[patternIndex], x, y);
+    std::cout << "Motif place : " << patterns[patternIndex].getName()
+              << " en (" << x << ", " << y << ")\n";
+    resumeIfStabilized();
+}
+
+void Game::placeObstacle(int x, int y, bool alive) {
+    if (x < 0 || x >= grid->getRows() || y < 0 || y >= grid->getCols()) {
+        return;
+    }
+    grid->setCellState(x, y, std::make_unique<ObstacleState>(alive));
+    resumeIfStabilized();
 }

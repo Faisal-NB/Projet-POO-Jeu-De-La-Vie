@@ -3,6 +3,7 @@
 #define VIEW_H
 
 #include <SFML/Graphics.hpp>
+#include <string>
 #include "FileManager.h"
 #include "Grid.h"
 
@@ -28,8 +29,14 @@ class SFMLView : public View {
 private:
     sf::RenderWindow window;
     float cellSize;
+    int rows;
+    int cols;
+    // Évite de redéfinir le titre de la fenêtre à chaque image s'il n'a pas changé
+    std::string currentTitle;
 
     void drawCell(int row, int col, const Cell& cell);
+    // [Extension 3] Convertit la position de la souris en (ligne, colonne) ; centre de la grille par défaut
+    void getTargetCell(int& row, int& col) const;
 
 public:
     SFMLView(int rows, int cols, float cellSize = 10.0f);
