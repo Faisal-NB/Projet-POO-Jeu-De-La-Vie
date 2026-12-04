@@ -1,0 +1,16 @@
+# Lancer les tests unitaires
+.\src\main.exe --test
+
+# Lancer en mode graphique (SFML)
+.\src\main.exe grille.txt --gui
+
+# Lancer en mode console (génère grille_out/, 100 itérations max par défaut)
+.\src\main.exe grille.txt --console
+
+# Lancer en mode console avec un nombre d'itérations précis
+.\src\main.exe grille.txt --console 25
+
+Contrôles clavier (fenêtre graphique)
+Espace : Mettre en pause / Reprendre
+Flèche Haut : Accélérer (-20 ms)
+Flèche Bas : Ralentir (+20 ms)

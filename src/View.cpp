@@ -16,17 +16,16 @@ SFMLView::SFMLView(int rows, int cols, float cellSize)
 }
 
 void SFMLView::drawCell(int row, int col, const Cell& cell) {
-    // On ne dessine que les cellules vivantes pour alléger le rendu graphique
-    if (cell.isAlive()) {
-        sf::RectangleShape rect(sf::Vector2f(cellSize - 1.0f, cellSize - 1.0f));
-        rect.setPosition(sf::Vector2f(col * cellSize, row * cellSize));
-        window.draw(rect);
-    }
+    sf::RectangleShape rect(sf::Vector2f(cellSize - 1.0f, cellSize - 1.0f));
+    rect.setPosition(sf::Vector2f(col * cellSize, row * cellSize));
+    rect.setFillColor(cell.isAlive() ? sf::Color::White : sf::Color::Black);
+    window.draw(rect);
 }
 
 void SFMLView::display(const Grid& grid, int iteration) {
     (void)iteration;
-    window.clear();
+    // Fond gris foncé qui apparaît dans l'espace de 1 px entre chaque cellule pour former le quadrillage
+    window.clear(sf::Color(50, 50, 50));
     for (int row = 0; row < grid.getRows(); ++row) {
         for (int col = 0; col < grid.getCols(); ++col) {
             drawCell(row, col, grid.getCell(row, col));
